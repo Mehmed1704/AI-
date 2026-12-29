@@ -1,0 +1,25 @@
+{
+  "version": "2",
+  "templates": [
+    {
+      "type": 3,
+      "title": "Free Crypto News",
+      "description": "Real-time crypto news aggregator with 300+ sources, AI analysis, and full REST API",
+      "categories": ["news", "cryptocurrency", "api"],
+      "platform": "linux",
+      "logo": "https://cryptocurrency.cv/favicon.ico",
+      "repository": {
+        "url": "https://github.com/nirholas/cryptocurrency.cv",
+        "stackfile": "docker-compose.yml"
+      },
+      "env": [
+        {
+          "name": "GROQ_API_KEY",
+          "label": "Groq API Key",
+          "description": "Optional — enables AI features (free at console.groq.com)",
+          "default": ""
+        }
+      ]
+    }
+  ]
+}

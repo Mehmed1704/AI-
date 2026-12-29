@@ -1,0 +1,179 @@
+services:
+  # ── NGINX load balancer ──────────────────────────────────────────
+  # Front door: rate limiting, response caching, request coalescing,
+  # gzip, and round-robin / least-conn fan-out to app replicas.
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: crypto-news-lb
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE  # Required to bind port 80
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/nginx-health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # ── Next.js API / SSR ───────────────────────────────────────────
+  # Scale with: docker compose up --scale app=4
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # No container_name — allows multiple replicas
+    expose:
+      - "3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - REDIS_URL=redis://redis:6379
+      - NODE_OPTIONS=--max-old-space-size=1536
+      - ARTICLE_STORE_DIR=/data/archive
+      - DATABASE_FILE=/data/db/site.db
+    # CRON_SECRET and any optional key of .env.example. Both replicas need the same
+    # CRON_SECRET, or each one rejects the cookies the other signed.
+    env_file:
+      - path: .env
+        required: false
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 2G  # about 1 GB in use on cryptocurrency.cv
+        reservations:
+          cpus: '0.25'
+          memory: 512M
+    restart: unless-stopped
+    read_only: true
+    # Articles saved by the archive job; back this volume up
+    volumes:
+      - news_archive:/data/archive
+      - site_db:/data/db
+    tmpfs:
+      - /tmp
+      - /app/.next/cache
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "8", "-O", "/dev/null", "http://localhost:3000/api/version"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  # ── Cron (the schedule of vercel.json) ──────────────────────────
+  cron:
+    image: curlimages/curl:8.17.0
+    env_file:
+      - path: .env
+        required: false
+    entrypoint: ["sh", "/compose-cron.sh"]
+    volumes:
+      - ./deploy/compose-cron.sh:/compose-cron.sh:ro
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+
+  # ── Redis (cache + pub/sub backbone) ────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: crypto-news-redis
+    expose:
+      - "6379"
+    # Do NOT expose port 6379 to host in production — only internal traffic.
+    # Uncomment the next line for local debugging only:
+    # ports: ["6379:6379"]
+    volumes:
+      - redis_data:/data
+    command: >
+      redis-server
+        --appendonly yes
+        --maxmemory 256mb
+        --maxmemory-policy allkeys-lru
+        --tcp-backlog 511
+        --timeout 0
+        --tcp-keepalive 300
+        --rename-command FLUSHALL ""
+        --rename-command FLUSHDB ""
+        --rename-command DEBUG ""
+        --rename-command CONFIG ""
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # ── WebSocket server (real-time streaming) ──────────────────────
+  # Scale with: docker compose up --scale websocket=2
+  websocket:
+    build:
+      context: .
+      dockerfile: Dockerfile.ws
+    # No container_name — allows multiple replicas
+    expose:
+      - "8080"
+      - "8081"
+    environment:
+      - PORT=8080
+      - WS_HEALTH_PORT=8081
+      - REDIS_URL=redis://redis:6379
+      - NEWS_API=http://app:3000
+      # Needed for alert events; without it the server sends none
+      - CRON_SECRET=${CRON_SECRET:-}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8081/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  redis_data:
+  news_archive:
+  site_db:
+
+networks:
+  default:
+    name: crypto-news-network
+

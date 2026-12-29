@@ -1,0 +1,74 @@
+{
+  // TypeScript configuration
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "types": [
+      "node",
+      "react",
+      "react-dom",
+      "@testing-library/jest-dom",
+      "vitest/globals"
+    ],
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      // The conformance engine is a publishable package with no runtime deps.
+      // Aliasing its source keeps one copy: the site and the npm package can
+      // never disagree about what a conformance grade means.
+      "@x402-conformance": [
+        "./sdk/x402-conformance/src/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "vitest.setup.ts",
+    "vitest.config.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "src/**/*.d.ts",
+    "src/app/.well-known/**/*.ts",
+    "src/app/api/.well-known/**/*.ts",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "sdk",
+    "mcp",
+    "examples",
+    "raycast",
+    "extension",
+    "alfred",
+    "cli",
+    "mobile",
+    "terminal",
+    "e2e",
+    "stories",
+    "playwright.config.ts",
+    ".storybook",
+    "**/*.stories.tsx"
+  ]
+}

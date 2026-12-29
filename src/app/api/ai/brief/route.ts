@@ -1,0 +1,130 @@
+/**
+ * @copyright 2024-2026 nirholas. All rights reserved.
+ * @license SPDX-License-Identifier: SEE LICENSE IN LICENSE
+ * @see https://github.com/nirholas/free-crypto-news
+ *
+ * This file is part of free-crypto-news.
+ * Unauthorized copying, modification, or distribution is strictly prohibited.
+ * For licensing inquiries: nirholas@users.noreply.github.com
+ */
+
+import { after, type NextRequest, NextResponse } from 'next/server';
+import { briefMaterial, generateDailyBrief, marketOverview, type BriefFormat, type DailyBrief } from '@/lib/ai-brief';
+import {
+  answerWithin,
+  firstSentence,
+  headlineThemes,
+  mean,
+  readingOf,
+  ROUTE_BUDGET_MS,
+  toneLabel,
+} from '@/lib/ai-provider';
+
+// Node.js, not edge: each edge route bundles its own copy of the caches and of
+// the provider cooldowns, so none of them would learn from the others.
+export const runtime = 'nodejs';
+
+/**
+ * Time kept back from the AI for the headline brief. Its news and prices are
+ * usually cached by then, because the AI brief asks for the same ones first.
+ */
+const FALLBACK_RESERVE_MS = 1_500;
+const MARKET_WAIT_MS = 1_500;
+
+/** A brief put together from the day's headlines and market figures, for when no AI provider answers. */
+async function headlineBrief(date: string, format: BriefFormat): Promise<DailyBrief> {
+  const { articles, market, isToday } = await briefMaterial(date, MARKET_WAIT_MS);
+  const period = isToday ? 'in the last 24 hours' : `on ${date}`;
+  const toned = articles.map((article) => ({ article, tone: readingOf(article).tone }));
+  const themes = headlineThemes(articles);
+  const stories = [...toned].sort((a, b) => Math.abs(b.tone) - Math.abs(a.tone)).slice(0, format === 'summary' ? 3 : 5);
+
+  const parts = [
+    articles.length > 0
+      ? `${articles.length} crypto articles were published ${period}, ${toneLabel(mean(toned.map((t) => t.tone)))} in wording on balance.`
+      : `The live feed has no crypto articles published ${period}.`,
+    ...(market?.btcPrice
+      ? [
+          `Bitcoin is at $${Math.round(market.btcPrice).toLocaleString('en-US')}${
+            market.btcChange24h === null ? '' : ` (${market.btcChange24h.toFixed(1)}% in 24 hours)`
+          }.`,
+        ]
+      : []),
+    ...(themes.length > 0 ? [`Most covered: ${themes.slice(0, 3).map((t) => t.name).join(', ')}.`] : []),
+  ];
+
+  return {
+    date,
+    executiveSummary: parts.join(' '),
+    marketOverview: marketOverview(articles, market),
+    topStories: stories.map(({ article, tone }) => ({
+      headline: article.title,
+      summary: firstSentence(article) ?? article.title,
+      impact: Math.abs(tone) >= 0.6 ? 'high' : Math.abs(tone) > 0.1 ? 'medium' : 'low',
+      relatedTickers: readingOf(article).assets,
+    })),
+    sectorsInFocus: themes.slice(0, 4).map((theme) => ({
+      sector: theme.name,
+      trend: theme.velocity > 0.3 ? 'up' : theme.velocity < -0.3 ? 'down' : 'stable',
+      reason: `${theme.articles.length} articles, ${toneLabel(theme.tone)} wording on balance.`,
+    })),
+    upcomingEvents: [],
+    riskAlerts: toned.filter((t) => t.tone <= -0.6).slice(0, 3).map((t) => t.article.title),
+    generatedAt: new Date().toISOString(),
+  };
+}
+
+/**
+ * GET /api/ai/brief
+ * Generate a daily crypto news brief
+ * 
+ * Query Parameters:
+ * - date: Optional date in YYYY-MM-DD format (defaults to today)
+ * - format: 'full' | 'summary' (defaults to 'full')
+ */
+export async function GET(request: NextRequest) {
+  try {
+    const deadline = Date.now() + ROUTE_BUDGET_MS - FALLBACK_RESERVE_MS;
+    const { searchParams } = new URL(request.url);
+    const date = searchParams.get('date') || undefined;
+    const format = (searchParams.get('format') || 'full') as BriefFormat;
+
+    // Validate date format if provided
+    if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)))) {
+      return NextResponse.json(
+        { error: 'Invalid date format. Use YYYY-MM-DD' },
+        { status: 400 }
+      );
+    }
+
+    // Validate format
+    if (!['full', 'summary'].includes(format)) {
+      return NextResponse.json(
+        { error: 'Invalid format. Use "full" or "summary"' },
+        { status: 400 }
+      );
+    }
+
+    const day = date ?? new Date().toISOString().split('T')[0];
+    const outcome = await answerWithin(
+      `brief:${day}:${format}`,
+      deadline,
+      () => generateDailyBrief(day, format),
+      (work) => after(() => work),
+    );
+
+    return NextResponse.json({
+      success: true,
+      brief: outcome.value ?? (await headlineBrief(day, format)),
+      ...(outcome.reason && { _fallback: 'heuristic', degradedReason: outcome.reason }),
+    });
+  } catch (error) {
+    console.error('Brief generation error:', error);
+    return NextResponse.json(
+      {
+        error: 'Failed to generate brief',
+      },
+      { status: 500 }
+    );
+  }
+}

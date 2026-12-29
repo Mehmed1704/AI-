@@ -1,0 +1,78 @@
+# Build the site with Cloud Build and deploy it to Cloud Run, in your own project.
+# One-time setup and the one-click alternative: docs/DEPLOYMENT.md.
+#
+#   gcloud builds submit --config cloudbuild.yaml \
+#     --substitutions=_APP_URL=https://news.example.com,_GIT_SHA=$(git rev-parse HEAD)
+#
+# _GIT_SHA is reported by /api/version; a trigger can pass $COMMIT_SHA instead.
+
+steps:
+    - id: build
+      name: gcr.io/cloud-builders/docker
+      env: ['DOCKER_BUILDKIT=1']
+      args:
+          [
+              'build',
+              '--build-arg',
+              'GIT_SHA=$_GIT_SHA',
+              '--build-arg',
+              'BUILD_TIME=$_BUILD_TIME',
+              '--build-arg',
+              'NEXT_PUBLIC_APP_URL=$_APP_URL',
+              '-t',
+              '$_IMAGE:latest',
+              '-t',
+              '$_IMAGE:$_GIT_SHA',
+              '.',
+          ]
+
+    - id: push
+      name: gcr.io/cloud-builders/docker
+      args: ['push', '--all-tags', '$_IMAGE']
+
+    - id: deploy
+      name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+      entrypoint: gcloud
+      args:
+          [
+              'run',
+              'deploy',
+              '$_SERVICE',
+              '--image',
+              '$_IMAGE:$_GIT_SHA',
+              '--project',
+              '$PROJECT_ID',
+              '--region',
+              '$_REGION',
+              '--allow-unauthenticated',
+              '--memory',
+              '4Gi',
+              '--cpu',
+              '2',
+              '--timeout',
+              '300',
+              '--min-instances',
+              '1',
+              '--max-instances',
+              '4',
+              '--port',
+              '3000',
+              '--update-env-vars',
+              'NEXT_PUBLIC_APP_URL=$_APP_URL',
+          ]
+
+substitutions:
+    _SERVICE: crypto-news
+    _REGION: us-central1
+    _IMAGE: ${_REGION}-docker.pkg.dev/${PROJECT_ID}/crypto-news/site
+    _APP_URL: https://cryptocurrency.cv
+    _GIT_SHA: manual
+    _BUILD_TIME: unknown
+
+options:
+    # The build needs 8 GB of memory, and this machine has 32.
+    machineType: E2_HIGHCPU_32
+    logging: CLOUD_LOGGING_ONLY
+    dynamicSubstitutions: true
+
+timeout: 2400s

@@ -1,0 +1,40 @@
+{
+  "name": "@nirholas/fcn-cli",
+  "version": "2.0.0",
+  "description": "Feature-rich CLI for crypto news, prices, market data & more — powered by cryptocurrency.cv",
+  "type": "module",
+  "main": "index.js",
+  "bin": {
+    "fcn": "./index.js"
+  },
+  "keywords": [
+    "crypto",
+    "cryptocurrency",
+    "news",
+    "bitcoin",
+    "ethereum",
+    "defi",
+    "cli",
+    "terminal",
+    "prices",
+    "market",
+    "fear-greed",
+    "gas",
+    "trending"
+  ],
+  "author": "Free Crypto News",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nirholas/cryptocurrency.cv.git",
+    "directory": "cli"
+  },
+  "homepage": "https://github.com/nirholas/cryptocurrency.cv#readme",
+  "engines": {
+    "node": "^22.20.0 || >=24.5.0"
+  },
+  "files": [
+    "index.js",
+    "README.md"
+  ]
+}

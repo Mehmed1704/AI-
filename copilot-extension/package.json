@@ -1,0 +1,142 @@
+{
+  "name": "crypto-news-copilot",
+  "displayName": "Crypto News for Copilot",
+  "description": "Real-time crypto news, prices, news sentiment, research reports & market data in GitHub Copilot Chat",
+  "version": "2.1.0",
+  "publisher": "free-crypto-news",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Chat"
+  ],
+  "keywords": [
+    "crypto",
+    "news",
+    "bitcoin",
+    "ethereum",
+    "copilot",
+    "ai",
+    "defi",
+    "prices",
+    "gas",
+    "fear-greed",
+    "sentiment",
+    "research",
+    "breaking"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "chatParticipants": [
+      {
+        "id": "crypto-news.crypto",
+        "fullName": "Crypto",
+        "name": "crypto",
+        "description": "Real-time crypto news, prices, sentiment, research & market data from cryptocurrency.cv",
+        "isSticky": true,
+        "commands": [
+          {
+            "name": "breaking",
+            "description": "Crypto news from the last two hours"
+          },
+          {
+            "name": "news",
+            "description": "Get the latest crypto news headlines"
+          },
+          {
+            "name": "price",
+            "description": "Get current prices (e.g. /price bitcoin or /price btc, eth)"
+          },
+          {
+            "name": "market",
+            "description": "Market overview with prices, Fear & Greed Index & sentiment"
+          },
+          {
+            "name": "sentiment",
+            "description": "News sentiment for a coin (e.g. /sentiment BTC)"
+          },
+          {
+            "name": "search",
+            "description": "Search news articles (e.g. /search ETF)"
+          },
+          {
+            "name": "gas",
+            "description": "Current Ethereum gas prices"
+          },
+          {
+            "name": "fear-greed",
+            "description": "Fear & Greed Index with trend & breakdown"
+          },
+          {
+            "name": "explain",
+            "description": "Why is a topic trending? (e.g. /explain DeFi)"
+          },
+          {
+            "name": "research",
+            "description": "Research report on a topic (e.g. /research Solana)"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "crypto.refresh",
+        "title": "Refresh Crypto Data",
+        "category": "Crypto"
+      },
+      {
+        "command": "crypto.openDashboard",
+        "title": "Open Crypto Dashboard",
+        "category": "Crypto"
+      }
+    ],
+    "configuration": {
+      "title": "Crypto News",
+      "properties": {
+        "crypto.apiUrl": {
+          "type": "string",
+          "default": "https://cryptocurrency.cv",
+          "description": "Origin of the cryptocurrency.cv API",
+          "scope": "application"
+        },
+        "crypto.defaultLimit": {
+          "type": "integer",
+          "default": 10,
+          "description": "Number of articles to ask for. /api/news returns up to 3 without an API key.",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "crypto.showSentiment": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a sentiment marker next to articles that carry one"
+        },
+        "crypto.apiKey": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "Optional API key, sent in the X-API-Key header. Raises the rate limits."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "npx --yes @vscode/vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.3.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nirholas/cryptocurrency.cv"
+  },
+  "homepage": "https://cryptocurrency.cv",
+  "icon": "media/icon.png",
+  "license": "SEE LICENSE IN LICENSE"
+}

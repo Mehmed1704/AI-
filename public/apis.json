@@ -1,0 +1,69 @@
+{
+  "name": "Free Crypto News API",
+  "description": "Real-time crypto news from 300+ sources. No key needed, within rate limits.",
+  "url": "https://cryptocurrency.cv",
+  "image": "https://cryptocurrency.cv/favicon.ico",
+  "tags": [
+    "cryptocurrency",
+    "crypto",
+    "bitcoin",
+    "ethereum",
+    "news",
+    "api",
+    "free",
+    "mcp"
+  ],
+  "created": "2024-01-01",
+  "modified": "2026-12-28",
+  "specificationVersion": "0.15",
+  "apis": [
+    {
+      "name": "Free Crypto News",
+      "description": "Crypto news aggregation API with 450+ operations, AI sentiment analysis, real-time feeds, 662k+ article archive, market data, and SDKs in 13 languages.",
+      "image": "https://cryptocurrency.cv/favicon.ico",
+      "humanURL": "https://cryptocurrency.cv",
+      "baseURL": "https://cryptocurrency.cv/api",
+      "tags": [
+        "cryptocurrency",
+        "news",
+        "bitcoin",
+        "ethereum",
+        "defi",
+        "sentiment-analysis",
+        "market-data",
+        "rss"
+      ],
+      "properties": [
+        {
+          "type": "X-documentation",
+          "url": "https://cryptocurrency.cv/api-reference"
+        },
+        {
+          "type": "OpenAPI",
+          "url": "https://cryptocurrency.cv/api/openapi.json"
+        },
+        {
+          "type": "X-github",
+          "url": "https://github.com/nirholas/cryptocurrency.cv"
+        },
+        {
+          "type": "X-postman",
+          "url": "https://github.com/nirholas/cryptocurrency.cv/tree/main/postman"
+        }
+      ],
+      "contact": [
+        {
+          "FN": "Free Crypto News",
+          "url": "https://cryptocurrency.cv",
+          "X-github": "https://github.com/nirholas"
+        }
+      ]
+    }
+  ],
+  "maintainers": [
+    {
+      "FN": "nirholas",
+      "url": "https://github.com/nirholas"
+    }
+  ]
+}

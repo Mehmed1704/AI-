@@ -1,0 +1,323 @@
+site_name: Free Crypto News
+site_description: Free crypto news API - no API key, no signup, 120 requests per hour per IP
+site_url: https://cryptocurrency.cv/docs
+repo_url: https://github.com/nirholas/cryptocurrency.cv
+repo_name: nirholas/free-crypto-news
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  language: en
+  palette:
+    # Dark mode (default)
+    - scheme: slate
+      primary: custom
+      accent: orange
+      toggle:
+        icon: material/brightness-7
+        name: Switch to light mode
+    # Light mode
+    - scheme: default
+      primary: custom
+      accent: orange
+      toggle:
+        icon: material/brightness-4
+        name: Switch to dark mode
+  font:
+    text: Inter
+    code: JetBrains Mono
+  logo: assets/logo.svg
+  favicon: assets/favicon.svg
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    # Navigation
+    - navigation.instant
+    - navigation.instant.prefetch
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.expand
+    - navigation.path
+    - navigation.top
+    - navigation.footer
+    # Search
+    - search.suggest
+    - search.highlight
+    - search.share
+    # Content
+    - content.code.copy
+    - content.code.select
+    - content.code.annotate
+    - content.tabs.link
+    - content.tooltips
+    # TOC
+    - toc.follow
+    # Header
+    - header.autohide
+    - announce.dismiss
+
+extra_css:
+  - stylesheets/extra.css
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/nirholas/cryptocurrency.cv
+    - icon: fontawesome/brands/twitter
+      link: https://x.com/nichxbt
+  generator: false
+  analytics:
+    provider: google
+    property: G-XXXXXXXXXX
+  consent:
+    title: Cookie consent
+    description: >-
+      We use cookies to recognize your repeated visits and preferences, as well
+      as to measure the effectiveness of our documentation.
+
+copyright: >
+  Copyright &copy; 2024–2026 Free Crypto News –
+  <a href="#__consent">Change cookie settings</a>
+
+markdown_extensions:
+  # Python Markdown
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      permalink_title: Link to this section
+  # PyMdown Extensions
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.betterem:
+      smart_enable: all
+  - pymdownx.caret
+  - pymdownx.critic
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.snippets:
+      auto_append:
+        - includes/abbreviations.md
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+      combine_header_slug: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+# Excluded from the build:
+#   archive/                   legacy snapshots kept for history only
+#   includes/abbreviations.md  auto-appended snippet, not a page
+#   x402-llms-full-txt.md      machine-readable payload, not prose
+#   README.md                  GitHub-only index; index.md is the site landing page
+#                              (both would render to the same URL)
+#   SCALABILITY.md             pointer stub; SCALING.md is the content
+exclude_docs: |
+  archive/
+  includes/abbreviations.md
+  x402-llms-full-txt.md
+  README.md
+  SCALABILITY.md
+
+plugins:
+  - search:
+      separator: '[\s\u200b\-_,:!=\[\]()"`/]+|\.(?!\d)|&[lg]t;|(?!\b)(?=[A-Z][a-z])'
+  - minify:
+      minify_html: true
+  - git-revision-date-localized:
+      enable_creation_date: true
+      type: timeago
+      fallback_to_build_date: true
+      enable_parallel_processing: false
+  - glightbox
+  - tags
+
+nav:
+  - Home:
+    - Welcome: index.md
+    - Quick Start: QUICKSTART.md
+    - Getting Started: getting-started.md
+    - Features: FEATURES.md
+    - Changelog: CHANGELOG.md
+  
+  - API Reference:
+    - Overview: API.md
+    - Real-Time: REALTIME.md
+    - Premium API: PREMIUM.md
+    - x402 Payments: X402.md
+    - x402scan Discovery: x402scan-discovery.md
+    - x402 Conformance: x402-conformance.md
+    - Well-Known Endpoints: WELL-KNOWN.md
+    - Endpoint Index: reference/endpoints.md
+    - WebSocket Server: WEBSOCKET.md
+    - Endpoint Inventory: API-INVENTORY.md
+    - Upstream API Routes: EXTERNAL-API-ROUTES.md
+    - API Reference (中文): API.zh-CN.md
+  
+  - AI & Agents:
+    - Agents & Skills: AGENTS.md
+    - AI Features: AI-FEATURES.md
+    - RAG System: RAG.md
+    - RAG Roadmap: RAG-ROADMAP.md
+    - MCP Server: integrations/mcp.md
+    - ChatGPT: integrations/chatgpt.md
+    - Copilot Extension: integrations/copilot-extension.md
+  
+  - Guides:
+    - User Guide: USER-GUIDE.md
+    - Developer Guide: DEVELOPER-GUIDE.md
+    - Advanced Features: ADVANCED-FEATURES.md
+    - API Examples: EXAMPLES.md
+    - News Sources: SOURCES.md
+    - International Sources: reference/international-sources.md
+    - Keyless Data Sources: data-sources.md
+    - Data Source Runbook: DATA-SOURCES-RUNBOOK.md
+    - Historical Archive: reference/archive.md
+    - Web App Pages: reference/pages.md
+    - Progressive Web App: reference/pwa.md
+    - SEO Guide: SEO.md
+    - Components: COMPONENTS.md
+    - React Hooks: HOOKS.md
+    - Library Modules: LIBRARIES.md
+    - Testing: TESTING.md
+    - Database: DATABASE.md
+  
+  - SDKs:
+    - Overview: sdks/index.md
+    - Python: sdks/python.md
+    - JavaScript: sdks/javascript.md
+    - TypeScript: sdks/typescript.md
+    - React: sdks/react.md
+    - Go: sdks/go.md
+    - PHP: sdks/php.md
+    - Ruby: sdks/ruby.md
+    - Rust: sdks/rust.md
+  
+  - Integrations:
+    - Overview: integrations/index.md
+    - Data APIs: integrations/data-apis.md
+    - Browser Extension: integrations/extension.md
+    - Alfred Workflow: integrations/alfred.md
+    - Raycast: integrations/raycast.md
+    - Widgets: integrations/widgets.md
+    - CLI: integrations/cli.md
+    - Terminal Dashboard: integrations/terminal.md
+    - Postman: integrations/postman.md
+    - Mobile App: integrations/mobile.md
+    - Web3 & Blockchain: integrations/web3.md
+    - Smart Contracts: integrations/smart-contracts.md
+  
+  - Examples:
+    - Overview: examples/index.md
+    - React Components: examples/react.md
+    - Rust Examples: examples/rust.md
+    - Discord Bot: examples/discord.md
+    - Slack Bot: examples/slack.md
+    - Telegram Bot: examples/telegram.md
+    - LangChain: examples/langchain.md
+    - AI Agents: examples/agents.md
+    - AI Platforms: examples/ai-platforms.md
+    - C# / .NET: examples/csharp.md
+    - Kotlin / Android: examples/kotlin.md
+    - Swift / iOS: examples/swift.md
+  
+  - Tutorials:
+    - Overview: tutorials/index.md
+    - News Basics: tutorials/news-basics.md
+    - Search & Filter: tutorials/search-filtering.md
+    - Archive & Export: tutorials/archive-export.md
+    - International News: tutorials/international-news.md
+    - AI Sentiment: tutorials/ai-sentiment.md
+    - AI Features: tutorials/ai-features.md
+    - Trading Signals: tutorials/trading-signals.md
+    - Market Data: tutorials/market-data.md
+    - DeFi & NFT: tutorials/defi-nft.md
+    - Analytics: tutorials/analytics-research.md
+    - Social Intel: tutorials/social-intelligence.md
+    - Portfolio: tutorials/portfolio-watchlist.md
+    - Premium: tutorials/premium-features.md
+    - Real-time: tutorials/realtime-sse.md
+    - Alerts: tutorials/user-alerts.md
+    - Webhook Alerts: tutorials/webhook-alerts.md
+    - Utility: tutorials/utility-endpoints.md
+    - Extraction: tutorials/article-extraction.md
+  
+  - Deployment:
+    - Deploy Your Own Copy: DEPLOY-BUTTONS.md
+    - Deploy on Oracle and Cloudflare: tutorials/deploy-oracle-cloudflare.md
+    - Self-Hosting: DEPLOYMENT.md
+    - Self-Hosting Reference: reference/self-hosting.md
+    - Google Cloud Run: DEPLOY-GCP.md
+    - Cloudflare Workers: DEPLOY-CLOUDFLARE.md
+    - Upstream Provider Keys: API-KEY-SIGNUP.md
+    - Architecture: ARCHITECTURE.md
+    - Architecture Reference: reference/architecture.md
+    - Scaling Runbook: SCALING.md
+    - Database Migrations: DATABASE-MIGRATIONS.md
+    - Disaster Recovery: DISASTER-RECOVERY.md
+    - Resilience Follow-ups: RESILIENCE-FOLLOWUPS.md
+    - x402 Environment Setup: X402-VERCEL-SETUP.md
+    - Internationalization: INTERNATIONALIZATION.md
+
+  - Upstream APIs:
+    - Overview: apis/README.md
+    - AI / LLM: apis/ai-llm.md
+    - Analytics / SQL: apis/analytics-sql.md
+    - Caching / Infrastructure: apis/caching-infrastructure.md
+    - DeFi / TVL / Yields: apis/defi-tvl-yields.md
+    - Derivatives: apis/derivatives.md
+    - DEX / Token Data: apis/dex-token-data.md
+    - Gas Estimation: apis/gas-estimation.md
+    - GitHub: apis/github.md
+    - Graph Protocol: apis/graph-protocol.md
+    - Historical OHLCV: apis/historical-ohlcv.md
+    - Intelligence / Wallets: apis/intelligence-wallets.md
+    - IPFS / Storage: apis/ipfs-storage.md
+    - L1 RPC: apis/l1-rpc.md
+    - Layer 2 / Scaling: apis/layer2-scaling.md
+    - Market Price Data: apis/market-price-data.md
+    - News Aggregation: apis/news-aggregation.md
+    - Newsletter / Email: apis/newsletter-email.md
+    - NFT Markets: apis/nft-markets.md
+    - On-Chain Data: apis/on-chain-blockchain.md
+    - Oracle Prices: apis/oracle-prices.md
+    - RSS Feeds: apis/rss-feeds.md
+    - Sentiment / Social: apis/sentiment-social.md
+    - Solana: apis/solana.md
+
+  - Reference:
+    - Overview: reference/README.md
+    - Platform Features: reference/features.md
+    - Advanced Features: reference/advanced-features.md
+    - Integrations: reference/integrations.md
+    - SDKs & Components: reference/sdks-and-components.md
+    - Roadmap: reference/roadmap.md
+    - ERC-8004 Keywords: reference/erc-8004-keywords.md
+    - Submission Targets: SUBMISSION-TARGETS.md
+  
+  - Community:
+    - Contributing: CONTRIBUTING.md
+    - Security: SECURITY.md
+

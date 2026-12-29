@@ -1,0 +1,108 @@
+{
+  "$schema": "https://open-agents.org/schema/agent-card/v1",
+  "name": "Free Crypto News",
+  "description": "Free, real-time cryptocurrency news and market intelligence API: 450+ API operations across 390+ REST paths, aggregating 300+ crypto news & market intelligence sources. REST JSON, RSS/Atom, WebSocket, AI analysis, RAG, MCP server, ChatGPT plugin. Source-available (all rights reserved); the hosted API is free to use.",
+  "url": "https://cryptocurrency.cv",
+  "provider": {
+    "name": "nirholas",
+    "url": "https://github.com/nirholas"
+  },
+  "version": "1.0.2",
+  "license": "SEE LICENSE IN LICENSE",
+  "authentication": {
+    "type": "none",
+    "description": "News, prices, market data and RSS (/api/news, /api/market/*, /api/defi, /api/rss, etc.) are free with no API key required; AI answers, sentiment, signals, bulk exports, archive searches older than 30 days and /api/premium/* cost from $0.01 per request, paid with x402 (USDC on Base) or an API key.",
+    "paid_endpoints": {
+      "paths": ["/api/ai/*", "/api/sentiment", "/api/signals", "/api/ask", "/api/summarize", "/api/digest", "/api/narratives", "/api/export", "/api/premium/*"],
+      "api_key_header": "X-API-Key",
+      "x402": "USDC on Base (eip155:8453), from $0.01 per request, see https://cryptocurrency.cv/.well-known/x402"
+    }
+  },
+  "rate_limits": {
+    "anonymous": "120 requests/hour per IP on free-tier routes (news, prices, sources, market, DeFi news, archive, RSS/Atom and similar); 20 requests/hour per IP (10 for browsers) on every other route",
+    "api_key": "Pro 50,000 requests/day, Enterprise 500,000 requests/day",
+    "x402": "billed per request, with no key and no request limit"
+  },
+  "capabilities": [
+    {
+      "name": "news_retrieval",
+      "description": "Fetch, search, and filter real-time news from 300+ crypto news & market intelligence sources",
+      "skills": ["get_latest_news", "search_news", "semantic_search", "get_bitcoin_news", "get_defi_news", "get_breaking_news"]
+    },
+    {
+      "name": "ai_analysis",
+      "description": "AI-powered summarization, sentiment analysis, research, and RAG",
+      "skills": ["ai_briefing", "ai_research", "ai_narratives", "ai_synthesize", "rag_ask", "rag_search", "ask_question"]
+    },
+    {
+      "name": "market_data",
+      "description": "Real-time prices, market caps, Fear & Greed, gas, yields, derivatives",
+      "skills": ["get_market_coins", "get_prices", "get_fear_greed", "get_gas_prices", "get_defi_yields"]
+    },
+    {
+      "name": "sentiment",
+      "description": "AI sentiment analysis from news and social media",
+      "skills": ["get_sentiment", "get_trending", "get_social_sentiment", "get_x_sentiment"]
+    },
+    {
+      "name": "on_chain",
+      "description": "Whale alerts, liquidations, exchange flows, token unlocks",
+      "skills": ["get_whale_alerts", "get_liquidations", "get_exchange_flows", "get_token_unlocks"]
+    },
+    {
+      "name": "historical",
+      "description": "News archive from September 2017, AI predictions, backtesting",
+      "skills": ["get_archive", "get_predictions", "get_backtest"]
+    }
+  ],
+  "protocols": {
+    "mcp": {
+      "description": "Model Context Protocol servers: a hosted Streamable-HTTP endpoint and a local stdio server, both with the full v4 tool suite",
+      "hosted": {
+        "transport": "streamable-http",
+        "url": "https://cryptocurrency.cv/api/mcp",
+        "tools": 69
+      },
+      "local": {
+        "transport": "stdio",
+        "install": "npx -y @nirholas/free-crypto-news-mcp",
+        "tools": 59
+      }
+    },
+    "openai_plugin": {
+      "manifest": "https://cryptocurrency.cv/.well-known/ai-plugin.json",
+      "openapi": "https://cryptocurrency.cv/api/openapi.json"
+    },
+    "openapi": {
+      "version": "3.1.0",
+      "url": "https://cryptocurrency.cv/api/openapi.json"
+    },
+    "rss": {
+      "url": "https://cryptocurrency.cv/api/rss"
+    },
+    "atom": {
+      "url": "https://cryptocurrency.cv/api/atom"
+    },
+    "sse": {
+      "url": "https://cryptocurrency.cv/api/sse"
+    },
+    "x402": {
+      "discovery": "https://cryptocurrency.cv/.well-known/x402"
+    }
+  },
+  "documentation": {
+    "llms_txt": "https://cryptocurrency.cv/llms.txt",
+    "llms_full_txt": "https://cryptocurrency.cv/llms-full.txt",
+    "api_docs": "https://cryptocurrency.cv/api-reference",
+    "quickstart": "https://cryptocurrency.cv/docs/quickstart",
+    "skills": "https://github.com/nirholas/cryptocurrency.cv/blob/main/SKILLS.md",
+    "agents": "https://github.com/nirholas/cryptocurrency.cv/blob/main/AGENTS.md"
+  },
+  "repository": "https://github.com/nirholas/cryptocurrency.cv",
+  "contact": "nirholas@users.noreply.github.com",
+  "keywords": [
+    "cryptocurrency", "news", "api", "bitcoin", "ethereum", "defi", "solana",
+    "sentiment", "ai", "llm", "mcp", "rag", "real-time", "free", "source-available",
+    "market-data", "whale-alerts", "trading-signals", "nft", "web3"
+  ]
+}

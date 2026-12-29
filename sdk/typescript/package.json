@@ -1,0 +1,58 @@
+{
+  "name": "@nirholas/crypto-news",
+  "version": "1.0.2",
+  "description": "TypeScript SDK for Free Crypto News API - 100% FREE, no API keys required",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs,esm --dts --clean",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "crypto",
+    "news",
+    "api",
+    "bitcoin",
+    "defi",
+    "ethereum",
+    "blockchain",
+    "cryptocurrency",
+    "free",
+    "typescript",
+    "sdk"
+  ],
+  "author": "nirholas",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nirholas/cryptocurrency.cv.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nirholas/cryptocurrency.cv/issues"
+  },
+  "homepage": "https://github.com/nirholas/cryptocurrency.cv#readme",
+  "devDependencies": {
+    "@types/node": "^25.0.10",
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^4.0.16"
+  },
+  "engines": {
+    "node": "^22.20.0 || >=24.5.0"
+  }
+}
